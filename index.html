@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060D0C">
+  <meta name="color-scheme" content="dark">
+  <title>弈境 · 与玄机对弈</title>
+  <meta name="description" content="弈境 —— 新中式围棋对弈。与自研 AI「玄机」在 9 路、13 路或 19 路棋盘上从容手谈，中国规则数子法，离线即玩。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23B8432F'/%3E%3Crect x='4.5' y='4.5' width='55' height='55' rx='12' fill='none' stroke='%23F6DCA8' stroke-opacity='.7' stroke-width='2'/%3E%3Ctext x='32' y='46' font-size='38' text-anchor='middle' fill='%23FFF3E4' font-family='KaiTi,STKaiti,serif'%3E弈%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <h1 class="sr-only">弈境 · 与玄机对弈的围棋游戏</h1>
+
+  <!-- ====================================================================
+       背景氛围层：墨绿底 + 漂浮光晕 + 圆相/书法水印 + 颗粒
+       ==================================================================== -->
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient-glow glow-gold"></span>
+    <span class="ambient-glow glow-jade"></span>
+    <span class="ambient-glow glow-cinnabar"></span>
+    <div class="ambient-stars"></div>
+
+    <svg class="enso" viewBox="0 0 640 640" fill="none" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="ensoInk" x1="110" y1="70" x2="560" y2="590" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="#F6DCA8" stop-opacity=".62"/>
+          <stop offset=".45" stop-color="#E3BD7A" stop-opacity=".28"/>
+          <stop offset="1" stop-color="#7FE0C3" stop-opacity=".07"/>
+        </linearGradient>
+      </defs>
+      <g transform="rotate(-62 320 320)">
+        <circle cx="320" cy="320" r="238" pathLength="100" stroke="url(#ensoInk)" stroke-width="24" stroke-linecap="round" stroke-dasharray="85 15"/>
+        <circle cx="320" cy="320" r="238" pathLength="100" stroke="url(#ensoInk)" stroke-width="8" stroke-linecap="round" stroke-dasharray="72 28" stroke-dashoffset="-3" opacity=".6"/>
+        <circle cx="320" cy="320" r="208" pathLength="100" stroke="url(#ensoInk)" stroke-width="2" stroke-dasharray="93 7" stroke-dashoffset="-5" opacity=".55"/>
+      </g>
+      <circle cx="320" cy="320" r="4" fill="#E3BD7A" opacity=".32"/>
+    </svg>
+
+    <div class="ambient-glyph">弈</div>
+    <div class="ambient-grain"></div>
+    <div class="ambient-vignette"></div>
+  </div>
+  <div id="dust" class="dust-layer" aria-hidden="true"></div>
+
+  <!-- ====================================================================
+       顶栏
+       ==================================================================== -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="弈境 · 星阵棋室">
+      <span class="brand-seal" aria-hidden="true">弈</span>
+      <span class="brand-text">
+        <strong>弈境</strong>
+        <small>YI JING · 星阵棋室</small>
+      </span>
+    </a>
+
+    <p class="topbar-motto" aria-hidden="true"><span>一枰星斗</span><i>·</i><span>万象森罗</span></p>
+
+    <div class="topbar-actions">
+      <button id="btn-new" class="btn btn-gold" type="button" title="开启新局">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>
+        <span>新局</span>
+      </button>
+
+      <button id="btn-sound" class="icon-btn" type="button" aria-pressed="true" aria-label="音效开关" title="音效">
+        <svg class="ico ico-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 9.5v5h3.3l4.2 3.4V6.1L7.3 9.5H4z"/>
+          <path d="M15 9.2a4 4 0 0 1 0 5.6"/>
+          <path d="M17.7 6.6a7.8 7.8 0 0 1 0 10.8"/>
+        </svg>
+        <svg class="ico ico-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4 9.5v5h3.3l4.2 3.4V6.1L7.3 9.5H4z"/>
+          <path d="M15.2 9.6l5.2 4.8M20.4 9.6l-5.2 4.8"/>
+        </svg>
+      </button>
+
+      <button id="btn-fullscreen" class="icon-btn" type="button" aria-label="全屏" title="全屏">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+          <path d="M4.5 9.2V4.5h4.7M14.8 4.5h4.7v4.7M19.5 14.8v4.7h-4.7M9.2 19.5H4.5v-4.7"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ====================================================================
+       主布局：棋盘舞台 + 侧栏
+       ==================================================================== -->
+  <main class="layout">
+
+    <section class="stage" aria-label="棋盘">
+      <div class="stage-head">
+        <div class="match-chip"><i class="chip-dot" aria-hidden="true"></i><span id="match-title">9 路 · 中国规则</span></div>
+        <div class="match-meta">黑贴 <b id="komi-label">7.5</b> 目</div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board-shell" id="board-shell">
+          <canvas id="board" tabindex="0" role="application" aria-label="围棋棋盘。方向键移动选点，回车或空格落子。">你的浏览器不支持 Canvas，无法绘制棋盘。</canvas>
+          <div class="board-shine" aria-hidden="true"></div>
+
+          <div class="result-strip" id="result-strip" hidden>
+            <span id="result-strip-text"></span>
+            <button id="btn-strip-again" class="btn btn-gold btn-sm" type="button">再来一局</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-foot">
+        <div class="turn-hint">
+          <span class="stone-dot black" id="turn-dot" aria-hidden="true"></span>
+          <span id="turn-text">轮到你落子</span>
+        </div>
+        <div class="foot-tools">
+          <button id="btn-influence" class="chip-btn" type="button" aria-pressed="false" title="形势判断：显示双方势力范围">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <circle cx="12" cy="12" r="8.2"/>
+              <path d="M12 3.8v4.1M12 16.1v4.1M3.8 12h4.1M16.1 12h4.1"/>
+              <circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>形势</span>
+          </button>
+          <span class="rule-note">中国规则 · 数子法</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="对局信息">
+
+      <!-- 对弈卡 -->
+      <section class="panel duel-card" aria-label="对弈双方">
+        <div class="duel-ambient" aria-hidden="true"></div>
+
+        <div class="player-row ai-row" id="ai-row">
+          <div class="avatar avatar-ai" aria-hidden="true">
+            <span>玄</span>
+            <i class="avatar-orbit"></i>
+          </div>
+          <div class="player-info">
+            <span class="eyebrow">AI 对手</span>
+            <div class="player-name">
+              <strong>玄机</strong>
+              <span class="badge" id="ai-level-badge">高手</span>
+            </div>
+          </div>
+          <div class="trophy" title="提子数" aria-label="玄机提子数">
+            <span class="mini-stone black" id="ai-stone-dot" aria-hidden="true"></span>
+            <b id="ai-captures">0</b><small>提</small>
+          </div>
+        </div>
+
+        <div class="duel-mid">
+          <span class="mid-line" aria-hidden="true"></span>
+          <span class="turn-status" id="turn-status"><i aria-hidden="true"></i><em id="turn-status-text">轮到你落子</em></span>
+          <span class="mid-line" aria-hidden="true"></span>
+        </div>
+
+        <div class="player-row human-row is-active" id="player-row">
+          <div class="avatar avatar-human" aria-hidden="true"><span>客</span></div>
+          <div class="player-info">
+            <span class="eyebrow">挑战者</span>
+            <div class="player-name">
+              <strong>你</strong>
+              <span class="badge badge-color black" id="player-color-badge">执黑</span>
+            </div>
+          </div>
+          <div class="trophy" title="提子数" aria-label="你的提子数">
+            <span class="mini-stone black" id="player-stone-dot" aria-hidden="true"></span>
+            <b id="player-captures">0</b><small>提</small>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI 研判卡 -->
+      <section class="panel analysis-card" aria-label="AI 研判">
+        <div class="panel-head">
+          <div class="panel-title">
+            <span class="kicker">AI 研判</span>
+            <h2>棋局脉搏</h2>
+          </div>
+          <span class="live-badge" id="analysis-live"><i aria-hidden="true"></i><span id="analysis-live-text">待落子</span></span>
+        </div>
+
+        <div class="ai-state">
+          <div class="ai-orb" id="ai-orb" aria-hidden="true"><span></span><i></i><i></i></div>
+          <div class="ai-state-text">
+            <strong id="ai-status-title">等待你落子</strong>
+            <p id="ai-status-desc">执黑先行，落子后玄机将应手</p>
+          </div>
+        </div>
+
+        <div class="eval">
+          <div class="eval-labels">
+            <span class="eval-side black"><span class="mini-stone black" aria-hidden="true"></span>黑 <b id="black-winrate">50.0%</b></span>
+            <span class="eval-tag" aria-hidden="true">均势</span>
+            <span class="eval-side white">白 <b id="white-winrate">50.0%</b><span class="mini-stone white" aria-hidden="true"></span></span>
+          </div>
+          <div class="eval-bar" id="eval-bar" role="img" aria-label="胜率研判：黑方 50.0%，白方 50.0%">
+            <div class="eval-fill black" id="eval-black" style="width:50%"></div>
+            <div class="eval-fill white" id="eval-white" style="width:50%"></div>
+            <div class="eval-marker" id="eval-marker" style="left:50%"></div>
+          </div>
+        </div>
+
+        <div class="candidates" id="candidate-list">
+          <div class="cand-empty">落子后，这里会浮现玄机的判断。</div>
+        </div>
+
+        <div class="analysis-stats">
+          <div><span>模拟</span><b id="stat-sims">—</b></div>
+          <div><span>耗时</span><b id="stat-time">—</b></div>
+          <div><span>深度</span><b id="stat-depth">—</b></div>
+        </div>
+      </section>
+
+      <!-- 棋谱 -->
+      <section class="panel history-card" aria-label="行棋记录">
+        <div class="panel-head compact">
+          <div class="panel-title">
+            <span class="kicker">棋谱</span>
+            <h2>行棋记录</h2>
+          </div>
+          <span class="count-badge" id="history-count">第 0 手</span>
+        </div>
+        <div class="history-scroll" id="history-scroll">
+          <div class="history-list" id="history-list">
+            <div class="history-empty">棋谱尚空，落下第一子，故事便从这里开始。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 操作 -->
+      <section class="actions" aria-label="对局操作">
+        <button id="btn-hint" class="action-btn action-hint" type="button" title="提示：让玄机为你推演一手">
+          <span class="action-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M12 3.6a6 6 0 0 0-3.7 10.7c.6.5 1 1.2 1.2 2v.3h5v-.3c.2-.8.6-1.5 1.2-2A6 6 0 0 0 12 3.6z"/>
+              <path d="M9.8 19.4h4.4M10.6 21.6h2.8M12 8.2v3.4"/>
+            </svg>
+          </span>
+          <span>提示</span>
+        </button>
+
+        <button id="btn-undo" class="action-btn" type="button" title="悔棋：撤回最近一手">
+          <span class="action-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M9 14.5L4 9.5l5-5"/>
+              <path d="M4 9.5h10.6a5.4 5.4 0 0 1 0 10.8H11"/>
+            </svg>
+          </span>
+          <span>悔棋</span>
+        </button>
+
+        <button id="btn-pass" class="action-btn" type="button" title="停一手：放弃本次落子">
+          <span class="action-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M5.5 6.5l5.5 5.5-5.5 5.5"/>
+              <path d="M12.5 6.5l5.5 5.5-5.5 5.5"/>
+            </svg>
+          </span>
+          <span>停一手</span>
+        </button>
+
+        <button id="btn-resign" class="action-btn action-danger" type="button" title="认输：投子结束本局">
+          <span class="action-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+              <path d="M6 21V4"/>
+              <path d="M6 5h11.6l-2.3 4 2.3 4H6"/>
+            </svg>
+          </span>
+          <span>认输</span>
+        </button>
+      </section>
+    </aside>
+  </main>
+
+  <!-- ====================================================================
+       新局设置弹窗
+       ==================================================================== -->
+  <div class="modal-backdrop" id="modal-new" hidden>
+    <div class="modal-panel modal-new" role="dialog" aria-modal="true" aria-labelledby="new-title" aria-describedby="new-desc">
+      <button class="modal-close" type="button" data-close aria-label="关闭新局设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+
+      <header class="modal-head">
+        <span class="kicker">NEW GAME</span>
+        <h2 id="new-title">开启新局</h2>
+        <p class="modal-sub" id="new-desc">择棋盘之广狭，定对手之高下，执子入座，与玄机手谈一局。</p>
+      </header>
+
+      <div class="modal-body">
+        <section class="opt-group">
+          <div class="opt-head">
+            <span class="opt-label">棋盘规格</span>
+            <span class="opt-rule" aria-hidden="true"></span>
+          </div>
+          <div class="segmented size-seg" id="opt-size" role="radiogroup" aria-label="棋盘规格">
+            <button type="button" class="seg-btn is-selected" data-size="9" role="radio" aria-checked="true"><b>9 路</b><small>极速对弈</small></button>
+            <button type="button" class="seg-btn" data-size="13" role="radio" aria-checked="false"><b>13 路</b><small>均衡之选</small></button>
+            <button type="button" class="seg-btn" data-size="19" role="radio" aria-checked="false"><b>19 路</b><small>标准棋盘</small></button>
+          </div>
+        </section>
+
+        <section class="opt-group">
+          <div class="opt-head">
+            <span class="opt-label">对手强度</span>
+            <span class="opt-rule" aria-hidden="true"></span>
+          </div>
+          <div class="level-grid" id="opt-level" role="radiogroup" aria-label="对手强度">
+            <button type="button" class="level-card" data-level="beginner" role="radio" aria-checked="false">
+              <span class="level-head"><span class="level-name">入门</span><span class="level-en">NOVICE</span></span>
+              <span class="level-desc">初识棋理 · 轻松上手</span>
+              <i class="level-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="level-card" data-level="casual" role="radio" aria-checked="false">
+              <span class="level-head"><span class="level-name">进阶</span><span class="level-en">ADEPT</span></span>
+              <span class="level-desc">业余好手 · 稳步缠斗</span>
+              <i class="level-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="level-card is-selected" data-level="dan" role="radio" aria-checked="true">
+              <span class="level-head"><span class="level-name">高手</span><span class="level-en">EXPERT</span></span>
+              <span class="level-desc">段位棋力 · 攻守兼备</span>
+              <i class="level-check" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="level-card" data-level="master" role="radio" aria-checked="false">
+              <span class="level-head"><span class="level-name">宗师</span><span class="level-en">GRANDMASTER</span></span>
+              <span class="level-desc">深度长考 · 全力以赴</span>
+              <i class="level-check" aria-hidden="true"></i>
+            </button>
+          </div>
+        </section>
+
+        <section class="opt-group">
+          <div class="opt-head">
+            <span class="opt-label">执子选择</span>
+            <span class="opt-rule" aria-hidden="true"></span>
+          </div>
+          <div class="segmented color-seg" id="opt-color" role="radiogroup" aria-label="执子选择">
+            <button type="button" class="seg-btn color-btn is-selected" data-color="1" role="radio" aria-checked="true">
+              <span class="mini-stone black" aria-hidden="true"></span><b>执黑</b><small>先行</small>
+            </button>
+            <button type="button" class="seg-btn color-btn" data-color="2" role="radio" aria-checked="false">
+              <span class="mini-stone white" aria-hidden="true"></span><b>执白</b><small>后行</small>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close>取消</button>
+        <button class="btn btn-primary" id="btn-start-game" type="button">入座对弈</button>
+      </div>
+      <p class="record-line" id="record-line"></p>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       确认弹窗
+       ==================================================================== -->
+  <div class="modal-backdrop" id="modal-confirm" hidden>
+    <div class="modal-panel modal-confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+      <span class="kicker" id="confirm-kicker">请确认</span>
+      <h2 id="confirm-title">确定吗？</h2>
+      <p class="modal-sub" id="confirm-body"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="confirm-cancel" type="button">继续对弈</button>
+        <button class="btn btn-danger" id="confirm-ok" type="button">确认认输</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       终局结算弹窗
+       ==================================================================== -->
+  <div class="modal-backdrop result-backdrop" id="modal-result" hidden>
+    <div class="modal-panel modal-result" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-sub">
+      <div class="result-aura" aria-hidden="true"></div>
+      <span class="kicker" id="result-kicker">对局终了</span>
+      <div class="result-seal" id="result-seal" aria-hidden="true">胜</div>
+      <h2 id="result-title">黑方胜</h2>
+      <p class="modal-sub" id="result-sub"></p>
+
+      <div class="result-scores">
+        <div class="score-side black">
+          <span class="mini-stone black" aria-hidden="true"></span>
+          <small>黑方</small>
+          <b id="result-black-score">0</b>
+        </div>
+        <div class="score-side white">
+          <span class="mini-stone white" aria-hidden="true"></span>
+          <small>白方</small>
+          <b id="result-white-score">0</b>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="btn-review" type="button">查看棋盘</button>
+        <button class="btn btn-primary" id="btn-again" type="button">再来一局</button>
+        <button class="btn btn-gold-ghost" id="btn-result-settings" type="button">调整设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       轻提示
+       ==================================================================== -->
+  <div class="toast" id="toast" role="status" aria-live="polite" data-type="info">
+    <span class="toast-icon" id="toast-icon" aria-hidden="true">i</span>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ====================================================================
+       脚本
+       ==================================================================== -->
+  <script src="js/go.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/board-renderer.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
